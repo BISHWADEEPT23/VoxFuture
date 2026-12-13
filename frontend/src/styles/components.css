@@ -1,0 +1,253 @@
+/**
+ * VoxFuture Reusable Material 3 Presentation Primitives
+ * DEV-UI-01B — Ready for screen-by-screen rollout in DEV-UI-02+.
+ * Scoped with `.vf-*` prefix so existing screen styles remain intact.
+ */
+
+/* Accessible keyboard focus ring */
+.vf-focusable:focus-visible {
+  outline: 3px solid var(--vf-color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Typography helpers */
+.vf-display {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-display-size);
+  font-weight: var(--vf-text-display-weight);
+  line-height: var(--vf-leading-tight);
+  color: var(--vf-color-text-primary);
+}
+
+.vf-page-title {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-page-size);
+  font-weight: var(--vf-text-page-weight);
+  line-height: var(--vf-leading-tight);
+  color: var(--vf-color-text-primary);
+}
+
+.vf-section-title {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-section-size);
+  font-weight: var(--vf-text-section-weight);
+  color: var(--vf-color-text-primary);
+}
+
+.vf-card-title {
+  font-family: var(--vf-font-display);
+  font-size: var(--vf-text-card-size);
+  font-weight: var(--vf-text-card-weight);
+  color: var(--vf-color-text-primary);
+}
+
+.vf-mono {
+  font-family: var(--vf-font-mono);
+}
+
+/* Buttons (rounded capsule, min 48px touch target) */
+.vf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vf-space-2);
+  min-height: var(--vf-target-min);
+  padding: 0 var(--vf-space-4);
+  border-radius: var(--vf-radius-pill);
+  font-family: var(--vf-font-body);
+  font-size: var(--vf-text-label-size);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color var(--vf-duration-fast) var(--vf-ease-standard),
+    box-shadow var(--vf-duration-fast) var(--vf-ease-standard);
+}
+
+.vf-btn:disabled {
+  background-color: var(--vf-color-disabled-bg);
+  color: var(--vf-color-disabled-text);
+  border-color: transparent;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.vf-btn-primary {
+  background-color: var(--vf-color-primary);
+  color: var(--vf-color-on-primary);
+}
+
+.vf-btn-primary:hover:not(:disabled) {
+  background-color: var(--vf-color-primary-hover);
+  box-shadow: var(--vf-elevation-1);
+}
+
+.vf-btn-secondary {
+  background-color: var(--vf-color-secondary-container);
+  color: var(--vf-color-on-secondary-container);
+}
+
+.vf-btn-secondary:hover:not(:disabled) {
+  box-shadow: var(--vf-elevation-1);
+}
+
+.vf-btn-outlined {
+  background-color: var(--vf-color-surface);
+  color: var(--vf-color-primary);
+  border-color: var(--vf-color-outline);
+}
+
+.vf-btn-destructive {
+  background-color: var(--vf-color-error);
+  color: var(--vf-color-on-error);
+}
+
+/* Main microphone button (72–96px target) */
+.vf-mic-btn {
+  width: var(--vf-mic-size);
+  height: var(--vf-mic-size);
+  border-radius: var(--vf-radius-pill);
+  background-color: var(--vf-color-primary);
+  color: var(--vf-color-on-primary);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--vf-elevation-3);
+  cursor: pointer;
+}
+
+/* Cards: Elevated, Filled, Outlined */
+.vf-card {
+  border-radius: var(--vf-radius-card-lg);
+  padding: var(--vf-space-4);
+  color: var(--vf-color-text-primary);
+}
+
+.vf-card-elevated {
+  background-color: var(--vf-color-surface);
+  box-shadow: var(--vf-elevation-2);
+}
+
+.vf-card-filled {
+  background-color: var(--vf-color-surface-variant);
+}
+
+.vf-card-outlined {
+  background-color: var(--vf-color-surface);
+  border: 1px solid var(--vf-color-outline-variant);
+}
+
+/* Status Chips (text + icon friendly, never colour alone) */
+.vf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--vf-radius-pill);
+  font-size: var(--vf-text-meta-size);
+  font-weight: 500;
+}
+
+.vf-chip-success {
+  background-color: var(--vf-color-success-container);
+  color: var(--vf-color-on-success-container);
+}
+
+.vf-chip-warning {
+  background-color: var(--vf-color-warning-container);
+  color: var(--vf-color-on-warning-container);
+}
+
+.vf-chip-error {
+  background-color: var(--vf-color-error-container);
+  color: var(--vf-color-on-error-container);
+}
+
+.vf-chip-ai {
+  background-color: var(--vf-color-tertiary-container);
+  color: var(--vf-color-on-tertiary-container);
+}
+
+/* Inputs */
+.vf-input {
+  width: 100%;
+  min-height: var(--vf-target-min);
+  padding: 10px 14px;
+  border-radius: var(--vf-radius-input);
+  border: 1px solid var(--vf-color-outline);
+  background-color: var(--vf-color-surface);
+  color: var(--vf-color-text-primary);
+  font-family: var(--vf-font-body);
+  font-size: var(--vf-text-body-size);
+}
+
+/* Alerts */
+.vf-alert {
+  border-radius: var(--vf-radius-card);
+  padding: var(--vf-space-3);
+  font-size: var(--vf-text-label-size);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vf-space-2);
+}
+
+.vf-alert-success {
+  background-color: var(--vf-color-success-container);
+  color: var(--vf-color-on-success-container);
+}
+
+.vf-alert-warning {
+  background-color: var(--vf-color-warning-container);
+  color: var(--vf-color-on-warning-container);
+}
+
+.vf-alert-error {
+  background-color: var(--vf-color-error-container);
+  color: var(--vf-color-on-error-container);
+}
+
+/* Progress Indicator */
+.vf-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--vf-radius-pill);
+  background-color: var(--vf-color-primary-container);
+  overflow: hidden;
+}
+
+.vf-progress-bar {
+  height: 100%;
+  background-color: var(--vf-color-primary);
+  border-radius: var(--vf-radius-pill);
+}
+
+/* Dialogs (Level 4/5 elevation, 28px radius) */
+.vf-dialog {
+  background-color: var(--vf-color-surface);
+  border-radius: var(--vf-radius-dialog);
+  box-shadow: var(--vf-elevation-5);
+  padding: var(--vf-space-4);
+}
+
+/* Navigation bar (Level 1) */
+.vf-nav {
+  background-color: var(--vf-color-surface);
+  box-shadow: var(--vf-elevation-1);
+}
+
+/* Empty, Loading & Error state containers */
+.vf-state-empty,
+.vf-state-loading,
+.vf-state-error {
+  padding: var(--vf-space-4);
+  border-radius: var(--vf-radius-card);
+  text-align: center;
+  font-size: var(--vf-text-body-size);
+  color: var(--vf-color-text-muted);
+  background-color: var(--vf-color-surface-dim);
+}
+
+.vf-state-error {
+  background-color: var(--vf-color-error-container);
+  color: var(--vf-color-on-error-container);
+}

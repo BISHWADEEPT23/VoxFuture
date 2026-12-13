@@ -1,0 +1,18 @@
+# Core Backend Dependencies (pinned compatible ranges, verified on Python 3.12.10)
+fastapi>=0.141.0,<1.0.0
+uvicorn>=0.52.0,<1.0.0
+pydantic>=2.13.0,<3.0.0
+python-dotenv>=1.2.0,<2.0.0
+websockets>=15.0.0,<16.0.0
+httpx>=0.28.0,<1.0.0
+
+# Google AI & Agent Stack
+google-genai>=2.18.0,<3.0.0
+google-adk>=2.6.0,<3.0.0
+google-auth>=2.56.0,<3.0.0
+
+# Google Cloud Persistence, Storage & Firebase Auth (verified DEV-07I)
+google-cloud-firestore>=2.34.0,<3.0.0
+google-cloud-storage>=3.18.0,<4.0.0
+firebase-admin>=6.6.0,<8.0.0
+opentelemetry-api==1.42.1

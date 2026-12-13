@@ -1,0 +1,37 @@
+# Secrets & local envs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+credentials*.json
+
+# Local state & uploads
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Python caches & tests
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+backend/tests/
+backend/scripts/
+
+# Frontend build & deps
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Git & IDE
+.git/
+.github/
+.vscode/
+.idea/
+*.md

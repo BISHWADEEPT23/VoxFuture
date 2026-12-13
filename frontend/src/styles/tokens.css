@@ -1,0 +1,139 @@
+/**
+ * VoxFuture Design Foundation — Human-Centric Elevated Material 3 Tokens
+ * DEV-UI-01B (Presentation layer only; zero API/logic changes)
+ */
+
+:root {
+  /* -------------------------------------------------------------------------
+   * 1. Brand & Core Surfaces
+   * ------------------------------------------------------------------------- */
+  --vf-color-primary: #2457a7;             /* Trust Blue (7.01:1 w/ #fff) */
+  --vf-color-primary-hover: #1d4688;
+  --vf-color-primary-active: #16376b;
+  --vf-color-on-primary: #ffffff;
+  --vf-color-primary-container: #e6eef9;   /* 10.28:1 w/ #12356B */
+  --vf-color-on-primary-container: #12356b;
+
+  --vf-color-secondary: #087f75;           /* Human Teal (4.88:1 w/ #fff) */
+  --vf-color-secondary-hover: #06665e;
+  --vf-color-on-secondary: #ffffff;
+  --vf-color-secondary-container: #e1f3f1; /* 8.24:1 w/ #054F49 */
+  --vf-color-on-secondary-container: #054f49;
+
+  --vf-color-tertiary: #6750a4;            /* AI Violet (6.44:1 w/ #fff) */
+  --vf-color-tertiary-hover: #533f87;
+  --vf-color-on-tertiary: #ffffff;
+  --vf-color-tertiary-container: #efebf8;  /* 10.39:1 w/ #3B2870 */
+  --vf-color-on-tertiary-container: #3b2870;
+
+  --vf-color-bg: #f5f7fa;                  /* Cloud White (Level 0) */
+  --vf-color-surface: #ffffff;             /* Pure Surface */
+  --vf-color-surface-dim: #eef2f6;
+  --vf-color-surface-variant: #e9eef5;
+  --vf-color-text-primary: #172b45;        /* Deep Navy (13.33:1 on bg, 14.31:1 on surface) */
+  --vf-color-text-muted: #526174;          /* 5.89:1 on bg, 6.32:1 on surface */
+
+  --vf-color-outline: #6f7c8e;             /* 4.24:1 on white (>= 3:1 non-text) */
+  --vf-color-outline-variant: #cfd8e3;
+  --vf-color-focus-ring: #2457a7;
+
+  /* Disabled state */
+  --vf-color-disabled-bg: #e2e8f0;
+  --vf-color-disabled-text: #64748b;
+
+  /* -------------------------------------------------------------------------
+   * 2. Semantic Colors (All WCAG 2.2 AA validated)
+   * ------------------------------------------------------------------------- */
+  --vf-color-success: #237a45;             /* 5.33:1 w/ #fff */
+  --vf-color-on-success: #ffffff;
+  --vf-color-success-container: #e3f3ea;   /* 8.60:1 w/ #144D2A */
+  --vf-color-on-success-container: #144d2a;
+
+  --vf-color-warning: #946000;             /* 5.34:1 w/ #fff */
+  --vf-color-on-warning: #ffffff;
+  --vf-color-warning-container: #fdf1d9;   /* 9.02:1 w/ #5C3B00 */
+  --vf-color-on-warning-container: #5c3b00;
+
+  --vf-color-error: #ba1a1a;               /* 6.46:1 w/ #fff */
+  --vf-color-on-error: #ffffff;
+  --vf-color-error-container: #fbe7e7;     /* 9.32:1 w/ #7A0E0E */
+  --vf-color-on-error-container: #7a0e0e;
+
+  /* -------------------------------------------------------------------------
+   * 3. Typography System
+   * ------------------------------------------------------------------------- */
+  --vf-font-display: "Manrope", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --vf-font-body: "Roboto", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vf-font-hindi: "Noto Sans Devanagari", "Roboto", system-ui, sans-serif;
+  --vf-font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --vf-text-display-size: clamp(1.9rem, 3.2vw, 2.5rem); /* 40px target */
+  --vf-text-display-weight: 700;
+  --vf-text-page-size: clamp(1.5rem, 2.4vw, 2rem);      /* 32px target */
+  --vf-text-page-weight: 600;
+  --vf-text-section-size: 1.5rem;                       /* 24px */
+  --vf-text-section-weight: 600;
+  --vf-text-card-size: 1.25rem;                         /* 20px */
+  --vf-text-card-weight: 600;
+  --vf-text-instruction-size: 1.125rem;                 /* 18px */
+  --vf-text-body-size: 1rem;                            /* 16px */
+  --vf-text-label-size: 0.875rem;                       /* 14px */
+  --vf-text-meta-size: 0.8125rem;                       /* 13px (12–14px range) */
+
+  --vf-leading-tight: 1.25;
+  --vf-leading-body: 1.5;
+  --vf-leading-hindi: 1.75; /* Generous line spacing for Devanagari matras */
+
+  /* -------------------------------------------------------------------------
+   * 4. Material Elevation Levels 0–5 (subtle tonal + soft shadows)
+   * ------------------------------------------------------------------------- */
+  --vf-elevation-0: none;
+  --vf-elevation-1: 0 1px 2px rgba(23, 43, 69, 0.06), 0 1px 3px rgba(23, 43, 69, 0.05);
+  --vf-elevation-2: 0 2px 6px rgba(23, 43, 69, 0.08), 0 1px 2px rgba(23, 43, 69, 0.05);
+  --vf-elevation-3: 0 4px 12px rgba(23, 43, 69, 0.1), 0 2px 4px rgba(23, 43, 69, 0.06);
+  --vf-elevation-4: 0 8px 20px rgba(23, 43, 69, 0.12), 0 3px 6px rgba(23, 43, 69, 0.07);
+  --vf-elevation-5: 0 12px 28px rgba(23, 43, 69, 0.15), 0 4px 10px rgba(23, 43, 69, 0.08);
+
+  /* -------------------------------------------------------------------------
+   * 5. 8px Spacing Grid, Radii & Touch Targets
+   * ------------------------------------------------------------------------- */
+  --vf-space-1: 4px;
+  --vf-space-2: 8px;
+  --vf-space-3: 16px;
+  --vf-space-4: 24px;
+  --vf-space-5: 32px;
+  --vf-space-6: 40px;
+  --vf-space-8: 48px;
+
+  --vf-radius-input: 12px;
+  --vf-radius-card: 16px;
+  --vf-radius-card-lg: 24px;
+  --vf-radius-dialog: 28px;
+  --vf-radius-pill: 9999px;
+
+  --vf-target-min: 48px;
+  --vf-mic-size: 80px; /* Within 72–96px range */
+
+  /* -------------------------------------------------------------------------
+   * 6. Motion
+   * ------------------------------------------------------------------------- */
+  --vf-duration-fast: 150ms;
+  --vf-duration-med: 220ms;
+  --vf-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:lang(hi) {
+  font-family: var(--vf-font-hindi);
+  line-height: var(--vf-leading-hindi);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

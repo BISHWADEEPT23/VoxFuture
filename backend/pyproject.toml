@@ -1,0 +1,10 @@
+[project]
+name = "voxfuture-backend"
+version = "0.1.0"
+description = "FastAPI backend for VoxFuture multilingual employment service voice intake agent"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

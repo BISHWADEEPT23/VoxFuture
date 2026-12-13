@@ -1,0 +1,199 @@
+rules_version = '2';
+
+// ===============================================================
+// VoxFuture Cloud Firestore Security Rules
+// ===============================================================
+//
+// Security Model:
+// - Default deny all access across the entire database.
+// - All client reads require Firebase Authentication (request.auth != null).
+// - Role-based access uses trusted Firebase Auth custom claims ONLY:
+//     request.auth.token.role in ['officer', 'admin']
+// - Direct client writes are denied for all workflow collections.
+//   All state-changing operations (intake mutations, deterministic validation,
+//   candidate confirmation, officer approval, case registration, officer
+//   provisioning, and audit logging) MUST go through the trusted FastAPI
+//   backend using the Firebase Admin SDK.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: intake_sessions
+// Document ID: {sessionId}
+// Access: Read by owning candidate (candidateUid) or officer/admin.
+//         Writes: Backend Admin SDK only.
+// Fields:
+//   - sessionId: string (immutable) - session identifier
+//   - candidateUid: string (required, immutable) - Firebase Auth UID of candidate
+//   - status: string (required) - intake workflow state (e.g. 'consent_pending',
+//       'in_progress', 'awaiting_confirmation', 'confirmed', 'approved', 'rejected')
+//   - language: string (required) - BCP-47 / ISO language code
+//   - consent: map (required) - candidate consent record and timestamp
+//   - transcriptState: map/list (optional) - multilingual transcript & session state
+//   - extractedFields: map (optional) - structured fields extracted from intake
+//   - validationResult: map (optional) - deterministic validation outcome
+//   - serviceRoutingRecommendation: map (optional) - recommended employment service
+//   - candidateConfirmed: bool (required) - explicit candidate confirmation flag
+//   - candidateConfirmedAt: timestamp (optional) - confirmation timestamp
+//   - createdAt: timestamp (required, immutable) - session creation timestamp
+//   - updatedAt: timestamp (required) - last modification timestamp
+//   Index: (status ASC, createdAt DESC)
+//
+// Collection: cases
+// Document ID: {caseId}
+// Access: Read by owning candidate (candidateUid) or officer/admin.
+//         Writes: Backend Admin SDK only (created ONLY after deterministic
+//         validation, candidate confirmation, AND human officer approval).
+// Fields:
+//   - caseId: string (immutable) - registered case identifier
+//   - sessionId: string (required, immutable) - source intake_sessions document ID
+//   - candidateUid: string (required, immutable) - Firebase Auth UID of candidate
+//   - serviceCategory: string (required) - approved employment service category
+//   - validatedFields: map (required) - verified candidate intake fields
+//   - validationResult: map (required) - deterministic validation snapshot
+//   - routingRecommendation: map (required) - service routing decision
+//   - candidateConfirmed: bool (required, must be true)
+//   - approvedByOfficerUid: string (required, immutable) - approving officer UID
+//   - approvedAt: timestamp (required, immutable) - approval timestamp
+//   - status: string (required) - case lifecycle status
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//   Index: (serviceCategory ASC, approvedAt DESC)
+//
+// Collection: officers
+// Document ID: {officerId} (matches officer Firebase Auth UID)
+// Access: Read by the officer themselves or an admin (protects PII).
+//         Writes: Backend Admin SDK only (prevents role escalation).
+// Fields:
+//   - officerId: string (required, immutable) - matches Auth UID
+//   - role: string (required, immutable) - 'officer' or 'admin' (mirrors Auth claim)
+//   - displayName: string (required) - officer full name
+//   - email: string (required, PII) - institutional email address
+//   - centreId: string (optional) - assigned vocational training / placement centre
+//   - active: bool (required) - whether officer account is active
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Collection: audit_logs
+// Document ID: {logId}
+// Access: Read by officer/admin only. Candidates cannot read audit logs.
+//         Writes: Backend Admin SDK only (immutable append-only trail).
+// Fields:
+//   - logId: string (immutable) - audit entry identifier
+//   - caseId: string (optional, immutable) - associated case ID (if applicable)
+//   - sessionId: string (optional, immutable) - associated intake session ID
+//   - actorUid: string (required, immutable) - acting user or system identifier
+//   - actorRole: string (required, immutable) - role at time of action
+//   - action: string (required, immutable) - auditable event name
+//   - details: map (optional, immutable) - structured event metadata
+//   - timestamp: timestamp (required, immutable) - server timestamp of event
+//   Index: (caseId ASC, timestamp DESC)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated Firebase user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user matches the document path owner ID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user is the candidate owner of a document
+    // Uses resource.data.candidateUid == request.auth.uid so Firestore's
+    // query analyzer allows candidate-scoped list queries:
+    //   .where('candidateUid', '==', auth.uid)
+    function isCandidateOwner() {
+      return isAuthenticated() &&
+             resource.data.candidateUid == request.auth.uid;
+    }
+
+    // Check if the authenticated user holds a verified officer or admin claim.
+    // Authority MUST come from request.auth.token (custom claims set by Admin SDK),
+    // never from client-supplied document data.
+    function isOfficer() {
+      return isAuthenticated() &&
+             ('role' in request.auth.token) &&
+             request.auth.token.role in ['officer', 'admin'];
+    }
+
+    // Check if the authenticated user holds the admin custom claim
+    function isAdmin() {
+      return isAuthenticated() &&
+             ('role' in request.auth.token) &&
+             request.auth.token.role == 'admin';
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // ---------------------------------------------------------------
+    // intake_sessions/{sessionId}
+    // ---------------------------------------------------------------
+    // - Candidates may read ONLY their own intake sessions.
+    // - Authenticated officers and admins may read intake sessions.
+    // - All client writes are denied; mutations flow through the
+    //   trusted FastAPI backend (Admin SDK) to preserve consent,
+    //   deterministic validation, and candidate confirmation integrity.
+    match /intake_sessions/{sessionId} {
+      allow read: if isOfficer() || isCandidateOwner();
+      allow create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // cases/{caseId}
+    // ---------------------------------------------------------------
+    // - Candidates may read ONLY their own registered cases.
+    // - Authenticated officers and admins may read cases.
+    // - All client writes are denied; cases may ONLY be registered by
+    //   the trusted FastAPI backend (Admin SDK) after deterministic
+    //   validation, candidate confirmation, AND officer approval.
+    match /cases/{caseId} {
+      allow read: if isOfficer() || isCandidateOwner();
+      allow create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // officers/{officerId}
+    // ---------------------------------------------------------------
+    // - Officers may read only their own profile (prevents PII exposure).
+    // - Admins may read officer profiles for centre administration.
+    // - All client writes are denied; officer provisioning and role
+    //   metadata are managed exclusively by the Admin SDK alongside
+    //   Firebase Auth custom claims.
+    match /officers/{officerId} {
+      allow read: if isOwner(officerId) || isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // audit_logs/{logId}
+    // ---------------------------------------------------------------
+    // - Authenticated officers and admins may read audit logs.
+    // - Candidates have no read access to internal audit trails.
+    // - Immutable append-only trail: all client writes, updates, and
+    //   deletes are denied (server/Admin SDK only).
+    match /audit_logs/{logId} {
+      allow read: if isOfficer();
+      allow create, update, delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Default Deny (Unmatched Paths)
+    // ---------------------------------------------------------------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
